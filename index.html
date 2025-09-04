@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fall 2025 – Assignment-First Tracker</title>
+
+<!-- Tailwind (CDN) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- React + ReactDOM (CDN) -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<!-- Babel so we can write JSX in this single file -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<link rel="icon" href="data:,">
+</head>
+<body class="bg-neutral-50">
+<div id="root"></div>
+
+<script type="text/babel">
+// ====== Data (Sept–Dec 2025) pulled from your four syllabi ======
+const COURSES = {
+  COMM348: { code: "COMM 348", name: "Intercultural Communication", color: "bg-blue-100 text-blue-800" },
+  COMM494NI:{ code: "COMM 494NI", name: "Nonverbal Communication", color: "bg-purple-100 text-purple-800" },
+  COMM490STC:{ code: "COMM 490STC", name: "Pixelated Lies", color: "bg-amber-100 text-amber-800" },
+  COMM375:  { code: "COMM 375", name: "Writing as Communication", color: "bg-green-100 text-green-800" },
+};
+const TYPES = {
+  CLASS:  { label: "Class Session" },
+  READING:{ label: "Reading" },
+  DUE:    { label: "Assignment Due" },
+  QUIZ:   { label: "Quiz" },
+  EXAM:   { label: "Exam" },
+  NOTE:   { label: "Note" },
+};
+// Seeds (focus on deadlines; class meetings hidden by default)
+const seed = [
+  // ==== SEPTEMBER ====
+  { id:"s-0904-348-reading-agar", date:"2025-09-04", time:"23:00", course:"COMM348",  type:"DUE", title:"Reading response: Agar (2007) Culture Blends (Canvas/Perusall)" },
+  { id:"s-0904-490-deepfake-bullets", date:"2025-09-04", time:"23:00", course:"COMM490STC", type:"DUE", title:"Week 1: 10-bullet plan for handling a deepfake (#Hollowhoody)" },
+  { id:"s-0911-490-20s-video", date:"2025-09-11", time:"23:00", course:"COMM490STC", type:"DUE", title:"Week 2: 20-second AI-generated video + prompt" },
+  { id:"s-0918-490-fantasy-script", date:"2025-09-18", time:"23:00", course:"COMM490STC", type:"DUE", title:"Week 3: 400–500 word deepfake ‘fantasy’ + 100-word rationale + image" },
+  { id:"s-0925-490-ekphrasis-visual-perception", date:"2025-09-25", time:"23:00", course:"COMM490STC", type:"DUE", title:"Week 4: Ekphrastic visual-perception write-up (350–400 words)" },
+  { id:"s-0929-490-exhibition-report", date:"2025-09-29", time:"23:00", course:"COMM490STC", type:"DUE", title:"Week 5: Photographic Truth or Dare – bring printout + 350–400 word report" },
+  { id:"s-0929-375-assign1", date:"2025-09-29", time:"23:00", course:"COMM375", type:"DUE", title:"Assignment #1: Developing a line of Communication (deadline)" },
+
+  // ==== OCTOBER ====
+  { id:"s-1002-348-disc1-part1", date:"2025-10-02", time:"23:00", course:"COMM348", type:"DUE", title:"Analysis/Discussion 1 – Part 1 (Canvas)" },
+  { id:"s-1009-348-disc1-part2", date:"2025-10-09", time:"23:00", course:"COMM348", type:"DUE", title:"Analysis/Discussion 1 – Part 2 (Canvas)" },
+  { id:"s-1023-348-midterm",     date:"2025-10-23", time:"12:00", course:"COMM348", type:"EXAM", title:"Midterm Exam (in class)" },
+  { id:"s-1030-348-paper-topic",  date:"2025-10-30", time:"23:00", course:"COMM348", type:"DUE",  title:"Final paper – topic selection due" },
+  { id:"s-1009-494-ex2",          date:"2025-10-09", time:"23:00", course:"COMM494NI", type:"DUE", title:"Exercise 2 due (Proxemics / group project)" },
+  { id:"s-1023-494-midterm",      date:"2025-10-23", time:"12:00", course:"COMM494NI", type:"EXAM",title:"Midterm Exam (in class / Canvas access)" },
+  { id:"s-1015-375-assign3",      date:"2025-10-15", time:"23:00", course:"COMM375", type:"DUE",  title:"Assignment #3: Performing Personal Writing (deadline)" },
+  { id:"s-1026-375-assign4",      date:"2025-10-26", time:"23:00", course:"COMM375", type:"DUE",  title:"Assignment #4: The Art of Drafting an Essay (deadline)" },
+
+  // ==== NOVEMBER ====
+  { id:"s-1109-375-midterm",      date:"2025-11-09", time:"23:00", course:"COMM375", type:"DUE",  title:"Midterm: Writing an Opinion Piece (submission deadline)" },
+  { id:"s-1113-494-ex3",          date:"2025-11-13", time:"23:00", course:"COMM494NI", type:"DUE", title:"Exercise 3 due (Bodies tell stories)" },
+  { id:"s-1118-348-disc2-part1",  date:"2025-11-18", time:"23:00", course:"COMM348", type:"DUE",  title:"Analysis/Discussion 2 – Part 1 (Canvas)" },
+  { id:"s-1125-348-disc2-part2",  date:"2025-11-25", time:"23:00", course:"COMM348", type:"DUE",  title:"Analysis/Discussion 2 – Part 2 (Canvas)" },
+
+  // ==== DECEMBER ====
+  { id:"s-1204-494-present",      date:"2025-12-04", time:"12:00", course:"COMM494NI", type:"DUE", title:"Final Paper Presentations (in class)" },
+  { id:"s-1209-494-present",      date:"2025-12-09", time:"12:00", course:"COMM494NI", type:"DUE", title:"Final Paper Presentations (in class)" },
+  { id:"s-1209-494-finalpaper",   date:"2025-12-09", time:"23:00", course:"COMM494NI", type:"DUE", title:"Final Paper due" },
+  { id:"s-1204-348-present",      date:"2025-12-04", time:"12:00", course:"COMM348", type:"DUE",  title:"Presentations of Final Papers (in class)" },
+  { id:"s-1209-348-present",      date:"2025-12-09", time:"12:00", course:"COMM348", type:"DUE",  title:"Presentations of Final Papers (in class)" },
+  { id:"s-1209-348-finalpaper",   date:"2025-12-09", time:"23:00", course:"COMM348", type:"DUE",  title:"Final Paper due" },
+  { id:"s-1203-375-assign7",      date:"2025-12-03", time:"23:00", course:"COMM375", type:"DUE",  title:"Assignment #7: Drafting an Academic Essay (deadline)" },
+  { id:"s-1211-375-final",        date:"2025-12-11", time:"23:00", course:"COMM375", type:"DUE",  title:"Final: Writing an Academic Essay (deadline)" },
+];
+
+const TYPES_ORDER = ["DUE","EXAM","READING","CLASS","QUIZ","NOTE"];
+
+function Pill({children, className=""}) {
+  return <span className={`px-2 py-0.5 rounded-full text-xs ${className}`}>{children}</span>;
+}
+function coursePill(code){
+  const meta = COURSES[code];
+  return <Pill className={`${meta.color} font-medium`}>{meta.code}</Pill>;
+}
+function fmtMonthYear(d){ return d.toLocaleDateString(undefined,{month:"long",year:"numeric"}); }
+function dateLabel(iso){ const d=new Date(iso+"T00:00:00"); return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}); }
+
+function App(){
+  const [items,setItems]=React.useState([]);
+  const [checked,setChecked]=React.useState({});
+  const [query,setQuery]=React.useState("");
+  const [course,setCourse]=React.useState("ALL");
+  const [type,setType]=React.useState("DUE"); // assignment-first
+  const [showClasses,setShowClasses]=React.useState(false);
+  const [view,setView]=React.useState("calendar");
+  const [current,setCurrent]=React.useState(new Date("2025-09-01T00:00:00"));
+
+  React.useEffect(()=>{
+    const s=localStorage.getItem("nx_semester_items");
+    const c=localStorage.getItem("nx_semester_checked");
+    setItems(s?JSON.parse(s):seed);
+    if(c) setChecked(JSON.parse(c));
+  },[]);
+  React.useEffect(()=>localStorage.setItem("nx_semester_items",JSON.stringify(items)),[items]);
+  React.useEffect(()=>localStorage.setItem("nx_semester_checked",JSON.stringify(checked)),[checked]);
+
+  const filtered = React.useMemo(()=>items
+    .filter(it=>showClasses?true:it.type!=="CLASS")
+    .filter(it=>course==="ALL"?true:it.course===course)
+    .filter(it=>type==="ALL"?true:it.type===type)
+    .filter(it=>query?(`${it.title} ${COURSES[it.course].code} ${TYPES[it.type]?.label||it.type}`).toLowerCase().includes(query.toLowerCase()):true)
+    .sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))),[items,showClasses,course,type,query]);
+
+  const grouped = React.useMemo(()=>filtered.reduce((acc,it)=>{(acc[it.date]??=[]).push(it);return acc;},{}),[filtered]);
+
+  function toggle(id){ setChecked(prev=>({...prev,[id]:!prev[id]})); }
+  function jumpTo(iso){ setView("list"); setTimeout(()=>{ document.getElementById(`day-${iso}`)?.scrollIntoView({behavior:"smooth"}); },50); }
+
+  // Calendar helpers
+  const y=current.getFullYear(), m=current.getMonth();
+  const start=new Date(y,m,1), end=new Date(y,m+1,0);
+  const firstWeekday=(start.getDay()+6)%7; // Mon=0
+  const daysInMonth=end.getDate();
+  const itemsByDate = filtered.filter(it=>new Date(it.date+"T00:00:00").getMonth()===m)
+    .reduce((a,it)=>{(a[it.date]??=[]).push(it);return a;},{});
+
+  // Add custom item
+  const [newItem,setNewItem]=React.useState({date:"2025-09-04",time:"",course:"COMM348",type:"DUE",title:""});
+  function addItem(){
+    if(!newItem.title.trim()) return;
+    setItems(prev=>[...prev,{...newItem,id:`u-${Date.now()}`}]);
+    setNewItem({...newItem,title:""});
+  }
+
+  return (
+    <div>
+      <header className="sticky top-0 z-20 bg-white/80 backdrop-blur border-b">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">Fall 2025 – Assignment-First Tracker</h1>
+            <p className="text-sm text-neutral-600">Calendar & list views • local-storage checkmarks • add your own tasks</p>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={()=>setView("calendar")} className={`px-3 py-2 rounded-xl text-sm ${view==="calendar"?"bg-black text-white":"bg-neutral-200"}`}>Calendar</button>
+            <button onClick={()=>setView("list")} className={`px-3 py-2 rounded-xl text-sm ${view==="list"?"bg-black text-white":"bg-neutral-200"}`}>List</button>
+            <button onClick={()=>window.print()} className="px-3 py-2 rounded-xl bg-neutral-900 text-white text-sm">Print / Save PDF</button>
+          </div>
+        </div>
+      </header>
+
+      {/* Controls */}
+      <section className="max-w-6xl mx-auto px-4 py-4 grid grid-cols-1 md:grid-cols-5 gap-3">
+        <input className="px-3 py-2 rounded-xl border" placeholder="Search assignments…" value={query} onChange={e=>setQuery(e.target.value)}/>
+        <select className="px-3 py-2 rounded-xl border" value={course} onChange={e=>setCourse(e.target.value)}>
+          <option value="ALL">All Courses</option>
+          {Object.entries(COURSES).map(([k,v])=> <option key={k} value={k}>{v.code} — {v.name}</option>)}
+        </select>
+        <select className="px-3 py-2 rounded-xl border" value={type} onChange={e=>setType(e.target.value)}>
+          <option value="ALL">All Types</option>
+          {Object.entries(TYPES).map(([k,v])=> <option key={k} value={k}>{v.label}</option>)}
+        </select>
+        <label className="flex items-center gap-2 px-3 py-2 rounded-xl border bg-white">
+          <input type="checkbox" checked={showClasses} onChange={e=>setShowClasses(e.target.checked)}/>
+          <span className="text-sm">Show class meetings</span>
+        </label>
+        <div className="flex items-center justify-end text-xs text-neutral-500">
+          Times omitted unless needed; deadlines use ~11pm placeholders.
+        </div>
+      </section>
+
+      {/* Quick add */}
+      <section className="max-w-6xl mx-auto px-4 pb-2">
+        <div className="p-3 rounded-2xl bg-white border shadow-sm">
+          <h2 className="text-sm font-semibold mb-2">Add a custom item</h2>
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
+            <input type="date" className="px-3 py-2 rounded-xl border" value={newItem.date} onChange={e=>setNewItem(s=>({...s,date:e.target.value}))}/>
+            <input type="time" className="px-3 py-2 rounded-xl border" value={newItem.time} onChange={e=>setNewItem(s=>({...s,time:e.target.value}))}/>
+            <select className="px-3 py-2 rounded-xl border" value={newItem.course} onChange={e=>setNewItem(s=>({...s,course:e.target.value}))}>
+              {Object.keys(COURSES).map(k=> <option key={k} value={k}>{COURSES[k].code}</option>)}
+            </select>
+            <select className="px-3 py-2 rounded-xl border" value={newItem.type} onChange={e=>setNewItem(s=>({...s,type:e.target.value}))}>
+              {Object.keys(TYPES).map(k=> <option key={k} value={k}>{TYPES[k].label}</option>)}
+            </select>
+            <input className="px-3 py-2 rounded-xl border md:col-span-2" placeholder="Title / details" value={newItem.title} onChange={e=>setNewItem(s=>({...s,title:e.target.value}))}/>
+          </div>
+          <div className="mt-2 flex justify-end">
+            <button onClick={addItem} className="px-3 py-2 rounded-xl bg-blue-600 text-white text-sm">Add Item</button>
+          </div>
+        </div>
+      </section>
+
+      {/* Calendar View */}
+      {view==="calendar" && (
+        <section className="max-w-6xl mx-auto px-4 py-2">
+          <div className="flex items-center justify-between mb-3">
+            <button className="px-3 py-2 rounded-xl bg-white border" onClick={()=>setCurrent(d=>new Date(d.getFullYear(), d.getMonth()-1, 1))}>&larr; Prev</button>
+            <div className="text-lg font-semibold">{fmtMonthYear(current)}</div>
+            <button className="px-3 py-2 rounded-xl bg-white border" onClick={()=>setCurrent(d=>new Date(d.getFullYear(), d.getMonth()+1, 1))}>Next &rarr;</button>
+          </div>
+          <div className="grid grid-cols-7 text-xs font-medium text-neutral-600 mb-1">
+            {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=><div key={d} className="px-2 py-1">{d}</div>)}
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {Array.from({length:firstWeekday}).map((_,i)=><div key={`e-${i}`} className="h-28" />)}
+            {Array.from({length:daysInMonth}).map((_,i)=>{
+              const day=i+1;
+              const iso=`${y}-${String(m+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+              const list=(itemsByDate[iso]||[]).slice(0,3);
+              const extra=(itemsByDate[iso]||[]).length - list.length;
+              return (
+                <div key={iso} className="h-28 bg-white border rounded-xl p-2 flex flex-col">
+                  <div className="text-xs font-semibold mb-1">{day}</div>
+                  <div className="flex-1 overflow-hidden">
+                    <ul className="space-y-1">
+                      {list.map(it=>
+                        <li key={it.id}>
+                          <button onClick={()=>jumpTo(iso)} className="text-left text-[11px] underline decoration-dotted">
+                            {COURSES[it.course].code}: {it.title.length>60?it.title.slice(0,60)+"…":it.title}
+                          </button>
+                        </li>
+                      )}
+                    </ul>
+                    {extra>0 && <button onClick={()=>jumpTo(iso)} className="mt-1 text-[11px] underline">+{extra} more</button>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* List View */}
+      {view==="list" && (
+        <main className="max-w-6xl mx-auto px-4 py-4">
+          {Object.keys(grouped).length===0 && <div className="p-6 rounded-2xl border bg-white text-center text-neutral-600">No items match your filters.</div>}
+          <div className="flex flex-col gap-4">
+            {Object.entries(grouped).map(([date,list])=>(
+              <div id={`day-${date}`} key={date} className="bg-white rounded-2xl border shadow-sm overflow-hidden">
+                <div className="px-4 py-2 bg-neutral-100 border-b font-semibold flex items-center justify-between">
+                  <span>{dateLabel(date)}</span>
+                  <button onClick={()=>{ setView("calendar"); setTimeout(()=>jumpTo(date),0); }} className="text-xs underline">View on calendar</button>
+                </div>
+                <ul className="divide-y">
+                  {list.sort((a,b)=>TYPES_ORDER.indexOf(a.type)-TYPES_ORDER.indexOf(b.type)).map(it=>(
+                    <li key={it.id} className="px-4 py-3 flex items-start gap-3">
+                      <input type="checkbox" className="mt-1 h-5 w-5" checked={!!checked[it.id]} onChange={()=>toggle(it.id)} />
+                      <div className={`flex-1 ${checked[it.id]?"opacity-60":""}`}>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {coursePill(it.course)}
+                          <Pill className="bg-neutral-100 border">{TYPES[it.type]?.label||it.type}</Pill>
+                        </div>
+                        <div className="mt-1 font-medium">{it.title}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </main>
+      )}
+
+      <footer className="max-w-6xl mx-auto px-4 pb-12 pt-4 text-xs text-neutral-500">
+        Built from your four syllabi (Fall 2025). Add/adjust items anytime; your checkmarks save in this browser.
+      </footer>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
